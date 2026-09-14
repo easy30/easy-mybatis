@@ -9,17 +9,35 @@ import java.beans.Introspector;
 import java.beans.PropertyDescriptor;
 import java.lang.annotation.Annotation;
 import java.lang.reflect.*;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.Map;
 
 
 public class ObjectSupport {
 
-	
-	private static Field getField0(Class c, String name){
-		Field[] fs=c.getDeclaredFields();
-		for(Field f:fs){
-			if(f.getName().equals(name)) return f;
+	/**
+	 * 字段查找缓存：native image 下反射开销大，缓存 getDeclaredFields 结果，
+	 * 普通 JVM 下同样减少重复反射调用。
+	 */
+	private static final java.util.concurrent.ConcurrentHashMap<Class, Map<String, Field>> FIELD_CACHE =
+			new java.util.concurrent.ConcurrentHashMap<Class, Map<String, Field>>();
+
+	private static Map<String, Field> declaredFieldMap(Class c){
+		Map<String, Field> m = FIELD_CACHE.get(c);
+		if (m == null) {
+			Map<String, Field> created = new HashMap<String, Field>();
+			for (Field f : c.getDeclaredFields()) {
+				created.put(f.getName(), f);
+			}
+			m = Collections.unmodifiableMap(created);
+			FIELD_CACHE.put(c, m);
 		}
-		return null;
+		return m;
+	}
+
+	private static Field getField0(Class c, String name){
+		return declaredFieldMap(c).get(name);
 	}
 	public static Field getField(Class clasz, String name){
 		Field  f=getField0(clasz,name);

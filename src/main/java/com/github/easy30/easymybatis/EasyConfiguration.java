@@ -42,6 +42,12 @@ public class EasyConfiguration extends Configuration {
     private Boolean queryEmptyStringParam;
     private Map<Class, String> entityClassTableMap;//custom entity table;
     private Map<String, Class> tableEntityClassMap;
+    /**
+     * mapper 接口与实体类的显式绑定表。
+     * GraalVM native 环境下泛型签名可能被裁剪，建议 native 场景显式登记，
+     * 查询时优先于泛型自动解析。
+     */
+    private final Map<Class, Class> mapperEntityClassMap = new ConcurrentHashMap<Class, Class>();
     private boolean init = false;
     private Map<Class, ResultMap> changeResultMapMap = Collections.synchronizedMap(new HashMap());
     private EntityTypeHandler entityTypeHandler;
@@ -146,6 +152,25 @@ public class EasyConfiguration extends Configuration {
         this.entityTypeHandler = entityTypeHandler;
     }
 
+    /**
+     * 显式登记 mapper 接口与实体类的绑定关系。
+     * GraalVM native 环境下泛型签名可能被裁剪（getGenericInterfaces 不可用），
+     * 建议 native 场景显式登记，优先级高于泛型自动解析。
+     *
+     * @param mapperInterface mapper 接口
+     * @param entityClass     对应实体类
+     */
+    public void addMapperEntityBinding(Class<?> mapperInterface, Class<?> entityClass) {
+        mapperEntityClassMap.put(mapperInterface, entityClass);
+    }
+
+    /**
+     * 查询显式绑定的实体类，未登记返回 null。
+     */
+    public Class<?> getMapperEntityBinding(Class<?> mapperInterface) {
+        return mapperEntityClassMap.get(mapperInterface);
+    }
+
     @Override
     public void addMappedStatement(MappedStatement ms) {
         initMappedStatement(ms);
@@ -168,7 +193,8 @@ public class EasyConfiguration extends Configuration {
         }
         if (Mapper.class.isAssignableFrom(mapperClass)) {
             //-- set dialect/mapper/custom table
-            Class entityClass = ObjectSupport.getGenericInterfaces(mapperClass, 0, 0);
+            Class entityClass = getMapperEntityBinding(mapperClass);
+            if (entityClass == null) entityClass = ObjectSupport.getGenericInterfaces(mapperClass, 0, 0);
             EntityAnnotation entityAnnotation = EntityAnnotation.getInstanceOnly(entityClass);
             if (entityAnnotation == null) {
                 entityAnnotation = EntityAnnotation.getInstance(entityClass);

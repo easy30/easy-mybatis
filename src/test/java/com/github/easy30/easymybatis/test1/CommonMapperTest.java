@@ -1,6 +1,6 @@
 package com.github.easy30.easymybatis.test1;
 
-import com.alibaba.fastjson.JSON;
+import com.github.easy30.easymybatis.core.Json;
 import com.github.easy30.easymybatis.*;
 import org.junit.Assert;
 import org.junit.Before;
@@ -51,7 +51,7 @@ public class CommonMapperTest {
         map.put("name","name2");
         map.put("age",24);
         commonMapper.insert("user",map,"id");
-        System.out.println(JSON.toJSONString(map,true));
+        System.out.println(Json.toJson(map));
 
 
     }
@@ -299,7 +299,7 @@ public class CommonMapperTest {
     public void findById()   {
 
         //User user=userMapper.findById(36L);
-        //System.out.println(JSON.toJSONString(user));
+        //System.out.println(Json.toJson(user));
     }
 
 
@@ -332,7 +332,7 @@ public class CommonMapperTest {
 
  
     private void verify(User user, Long id){
-        System.out.println(JSON.toJSONString(user));
+        System.out.println(Json.toJson(user));
         Assert.assertEquals(user.getId(),id);
         Assert.assertNotNull(user.getName());
     }
@@ -352,7 +352,7 @@ public class CommonMapperTest {
         User params=new User();
         params.setId(id);
         Object value= userMapper.getValueByParams(params,null,null,null);//"name");
-        System.out.println(JSON.toJSONString(value));
+        System.out.println(Json.toJson(value));
         Assert.assertNotNull(value);
 
 
@@ -363,11 +363,11 @@ public class CommonMapperTest {
         User params = new User();
         params.setId(id);
         Object value = userMapper.getValueByCondition("{id}=#{id}", params, "name",null);
-        System.out.println(JSON.toJSONString(value));
+        System.out.println(Json.toJson(value));
         Assert.assertNotNull(value);
 
         value = userMapper.getValueByCondition("where {id}=#{id}", params, "name",null);
-        System.out.println(JSON.toJSONString(value));
+        System.out.println(Json.toJson(value));
         Assert.assertNotNull(value);
         value = userMapper.getValueByCondition("order by id desc", null, "name",null);
         Assert.assertNotNull(value);
@@ -387,7 +387,7 @@ public class CommonMapperTest {
         User params=new User();
         params.setAge(age);
         List<UserDto> list= userMapper.listByParams(params," name asc, createTime desc","age,createTime",null);
-        System.out.println(list.size()+"\r\n"+JSON.toJSONString(list));
+        System.out.println(list.size()+"\r\n"+Json.toJson(list));
         Assert.assertTrue(list.size()>0);
 
     }
@@ -407,7 +407,7 @@ public class CommonMapperTest {
     public void pageByParams()   {
         Page<User> page=new Page(2,3);
         List<Map<String, Object>> list = commonMapper.pageByParams(page, null, table, Collections.singletonMap("age", 24), null);
-        System.out.println(JSON.toJSONString(page,true));
+        System.out.println(Json.toJson(page));
         Assert.assertTrue(page.getData().size()>0);
 
     }
@@ -439,7 +439,7 @@ public class CommonMapperTest {
         User params=new User();
         params.setAge(age-1);
         List<UserDto> list= userMapper.listBySQL(" age>#{age} order by {createTime} desc",params);
-        System.out.println(list.size()+"\r\n"+JSON.toJSONString(list));
+        System.out.println(list.size()+"\r\n"+Json.toJson(list));
         Assert.assertTrue(list.size()>0);
     }
 
@@ -450,12 +450,12 @@ public class CommonMapperTest {
         params.setAge(age);
         Page<UserDto> page=new Page(1,2);
         userMapper.pageBySQL(" age>=#{age} order by {createTime} desc",params,page);
-        System.out.println(page.getData().size()+"\r\n"+JSON.toJSONString(page));
+        System.out.println(page.getData().size()+"\r\n"+Json.toJson(page));
         Assert.assertTrue(page.getData().size()>0);
 
         page=new Page(2,2);
         userMapper.pageBySQL(" age>=#{age} order by {createTime} desc",params,page);
-        System.out.println(page.getData().size()+"\r\n"+JSON.toJSONString(page));
+        System.out.println(page.getData().size()+"\r\n"+Json.toJson(page));
         Assert.assertTrue(page.getData().size()>0);
     }
 
@@ -464,7 +464,7 @@ public class CommonMapperTest {
         UserParams params=new UserParams();
         params.setAge(age);
         List<UserDto> list= userMapper.listByParams(params," name asc, createTime desc","age,createTime",null);
-        System.out.println(list.size()+"\r\n"+JSON.toJSONString(list));
+        System.out.println(list.size()+"\r\n"+Json.toJson(list));
         Assert.assertTrue(list.size()>0);
 
     }
@@ -560,7 +560,7 @@ public class CommonMapperTest {
         params.setNameSuffix("%mer");
         Page<User> page=new Page(1,3);
         List<UserDto> list= userMapper.pageByParams(params,page," name asc, createTime desc","age,createTime",null);
-        System.out.println(page.getData().size()+"\r\n"+JSON.toJSONString(page));
+        System.out.println(page.getData().size()+"\r\n"+Json.toJson(page));
         Assert.assertTrue(page.getData().size()>0);
 
     }
@@ -583,7 +583,7 @@ public class CommonMapperTest {
 
     @Test
     public void select(){
-        System.out.println(JSON.toJSONString(userMapper.get(4L,null)));
+        System.out.println(Json.toJson(userMapper.get(4L,null)));
     }
 
 
@@ -598,7 +598,7 @@ public class CommonMapperTest {
         Map map=new HashMap();
         map.put("@@sql"," select * from ${u}");
         map.put("u","user");
-        System.out.println( JSON.toJSONString( userMapper.list(map),true));
+        System.out.println( Json.toJson( userMapper.list(map)));
     }*/
 
 }

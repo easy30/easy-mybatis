@@ -1,6 +1,6 @@
 package com.github.easy30.easymybatis;
 
-import com.alibaba.fastjson.JSON;
+import com.github.easy30.easymybatis.core.Json;
 import com.github.easy30.easymybatis.core.MapperOption;
 import lombok.Builder;
 import lombok.Data;
@@ -8,8 +8,6 @@ import lombok.Getter;
 
 import java.util.ArrayList;
 import java.util.List;
-
-import static com.alibaba.fastjson.parser.Feature.SupportNonPublicField;
 
 @Getter
 public class SelectOption extends MapperOption  {
@@ -43,7 +41,7 @@ public class SelectOption extends MapperOption  {
     }
 
     public static SelectOption parse(String s){
-        return JSON.parseObject(s,SelectOption.class,SupportNonPublicField); //private field;
+        return Json.parse(s,SelectOption.class); //private/protected 字段由 Json 的 FIELD=ANY 配置支持;
     }
 
 

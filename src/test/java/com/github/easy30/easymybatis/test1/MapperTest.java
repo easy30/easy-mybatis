@@ -1,6 +1,6 @@
 package com.github.easy30.easymybatis.test1;
 
-import com.alibaba.fastjson.JSON;
+import com.github.easy30.easymybatis.core.Json;
 import com.github.easy30.easymybatis.Range;
 import com.github.easy30.easymybatis.Page;
 import com.github.easy30.easymybatis.UpdateOption;
@@ -116,7 +116,7 @@ public class MapperTest {
         }
        int count = userMapper.insertList(users);
        Assert.assertEquals(3,count);
-        System.out.println(JSON.toJSONString(users,true));
+        System.out.println(Json.toJson(users));
 
 
     }
@@ -317,7 +317,7 @@ public class MapperTest {
     public void findById()   {
 
         //User user=userMapper.findById(36L);
-        //System.out.println(JSON.toJSONString(user));
+        //System.out.println(Json.toJson(user));
     }
 
 
@@ -350,7 +350,7 @@ public class MapperTest {
 
  
     private void verify(User user, Long id){
-        System.out.println(JSON.toJSONString(user));
+        System.out.println(Json.toJson(user));
         Assert.assertEquals(user.getId(),id);
         Assert.assertNotNull(user.getName());
     }
@@ -370,7 +370,7 @@ public class MapperTest {
         User params=new User();
         params.setId(id);
         Object value= userMapper.getValueByParams(params,null,null,null);//"name");
-        System.out.println(JSON.toJSONString(value));
+        System.out.println(Json.toJson(value));
         Assert.assertNotNull(value);
 
 
@@ -381,11 +381,11 @@ public class MapperTest {
         User params = new User();
         params.setId(id);
         Object value = userMapper.getValueByCondition("{id}=#{id}", params, "name",null);
-        System.out.println(JSON.toJSONString(value));
+        System.out.println(Json.toJson(value));
         Assert.assertNotNull(value);
 
         value = userMapper.getValueByCondition("where {id}=#{id}", params, "name",null);
-        System.out.println(JSON.toJSONString(value));
+        System.out.println(Json.toJson(value));
         Assert.assertNotNull(value);
         value = userMapper.getValueByCondition("order by id desc", null, "name",null);
         Assert.assertNotNull(value);
@@ -405,7 +405,7 @@ public class MapperTest {
         User params=new User();
         params.setAge(age);
         List<UserDto> list= userMapper.listByParams(params," name asc, createTime desc","age,createTime",null);
-        System.out.println(list.size()+"\r\n"+JSON.toJSONString(list));
+        System.out.println(list.size()+"\r\n"+Json.toJson(list));
         Assert.assertTrue(list.size()>0);
 
     }
@@ -427,7 +427,7 @@ public class MapperTest {
         params.setAge(age);
         Page<User> page=new Page(1,3);
         List<UserDto> list= userMapper.pageByParams(params,page," name asc, createTime desc","age,createTime",null);
-        System.out.println(page.getData().size()+"\r\n"+JSON.toJSONString(page));
+        System.out.println(page.getData().size()+"\r\n"+Json.toJson(page));
         Assert.assertTrue(page.getData().size()>0);
 
     }
@@ -459,7 +459,7 @@ public class MapperTest {
         User params=new User();
         params.setAge(age-1);
         List<UserDto> list= userMapper.listBySQL(" age>#{age} order by {createTime} desc",params);
-        System.out.println(list.size()+"\r\n"+JSON.toJSONString(list));
+        System.out.println(list.size()+"\r\n"+Json.toJson(list));
         Assert.assertTrue(list.size()>0);
     }
 
@@ -470,12 +470,12 @@ public class MapperTest {
         params.setAge(age);
         Page<UserDto> page=new Page(1,2);
         userMapper.pageBySQL(" age>=#{age} order by {createTime} desc",params,page);
-        System.out.println(page.getData().size()+"\r\n"+JSON.toJSONString(page));
+        System.out.println(page.getData().size()+"\r\n"+Json.toJson(page));
         Assert.assertTrue(page.getData().size()>0);
 
         page=new Page(2,2);
         userMapper.pageBySQL(" age>=#{age} order by {createTime} desc",params,page);
-        System.out.println(page.getData().size()+"\r\n"+JSON.toJSONString(page));
+        System.out.println(page.getData().size()+"\r\n"+Json.toJson(page));
         Assert.assertTrue(page.getData().size()>0);
     }
 
@@ -484,7 +484,7 @@ public class MapperTest {
         UserParams params=new UserParams();
         params.setAge(age);
         List<UserDto> list= userMapper.listByParams(params," name asc, createTime desc","age,createTime",null);
-        System.out.println(list.size()+"\r\n"+JSON.toJSONString(list));
+        System.out.println(list.size()+"\r\n"+Json.toJson(list));
         Assert.assertTrue(list.size()>0);
 
     }
@@ -580,7 +580,7 @@ public class MapperTest {
         params.setNameSuffix("%mer");
         Page<User> page=new Page(1,3);
         List<UserDto> list= userMapper.pageByParams(params,page," name asc, createTime desc","age,createTime",null);
-        System.out.println(page.getData().size()+"\r\n"+JSON.toJSONString(page));
+        System.out.println(page.getData().size()+"\r\n"+Json.toJson(page));
         Assert.assertTrue(page.getData().size()>0);
 
     }
@@ -603,7 +603,7 @@ public class MapperTest {
 
     @Test
     public void select(){
-        System.out.println(JSON.toJSONString(userMapper.get(4L,null)));
+        System.out.println(Json.toJson(userMapper.get(4L,null)));
     }
 
 
@@ -618,7 +618,7 @@ public class MapperTest {
         Map map=new HashMap();
         map.put("@@sql"," select * from ${u}");
         map.put("u","user");
-        System.out.println( JSON.toJSONString( userMapper.list(map),true));
+        System.out.println( Json.toJson( userMapper.list(map)));
     }*/
 
 }

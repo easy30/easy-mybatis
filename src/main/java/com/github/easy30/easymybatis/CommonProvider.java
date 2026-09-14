@@ -1,17 +1,17 @@
 package com.github.easy30.easymybatis;
 
-import com.alibaba.fastjson.JSONObject;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.ibatis.annotations.Param;
 
 import java.text.MessageFormat;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.StringJoiner;
 
 public class CommonProvider {
 
-    private static ThreadLocal<JSONObject> optionsLocal = new ThreadLocal<JSONObject>();
+    private static ThreadLocal<Map<String, Object>> optionsLocal = new ThreadLocal<Map<String, Object>>();
 
     public static String KEY_KEY_COLUMNS="keyColumns";
 
@@ -21,9 +21,9 @@ public class CommonProvider {
 
     public   static void addOptions(Object... kvs){
         if(kvs==null || kvs.length==0 ) return ;
-        JSONObject options= getOptions();
+        Map<String, Object> options= getOptions();
         if(options==null) {
-            options=new JSONObject(true);
+            options=new LinkedHashMap<String, Object>();
             setOptions(options);
         }
         for(int i=0;i<kvs.length;i+=2){
@@ -32,11 +32,11 @@ public class CommonProvider {
 
 
     }
-   public   static void setOptions(JSONObject options){
+   public   static void setOptions(Map<String, Object> options){
         optionsLocal.set(options);
 
     }
-    public   static JSONObject getOptions(){
+    public   static Map<String, Object> getOptions(){
       return   optionsLocal.get();
 
     }
@@ -81,12 +81,12 @@ public class CommonProvider {
 
 
     public String execute( Map params) {
-        return "<script>\n"+  optionsLocal.get().getString("sql")+"\n</script>";
+        return "<script>\n"+  optionsLocal.get().get("sql")+"\n</script>";
     }
 
 
     public String insert( Map<String, Object> params) {
-        String tableName =  optionsLocal.get().getString("table");
+        String tableName =  (String) optionsLocal.get().get("table");
         String sql = "insert into " + tableName + "({0}) values({1})";
         StringJoiner s1 = new StringJoiner(",");
         StringJoiner s2 = new StringJoiner(",");

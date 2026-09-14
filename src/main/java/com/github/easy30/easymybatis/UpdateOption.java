@@ -1,13 +1,11 @@
 package com.github.easy30.easymybatis;
 
-import com.alibaba.fastjson.JSON;
+import com.github.easy30.easymybatis.core.Json;
 import com.github.easy30.easymybatis.core.MapperOption;
 import lombok.Getter;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
-
-import static com.alibaba.fastjson.parser.Feature.SupportNonPublicField;
 
 @Getter
 public class UpdateOption extends MapperOption {
@@ -95,7 +93,7 @@ public class UpdateOption extends MapperOption {
 
 
     public static UpdateOption parse(String s){
-        return JSON.parseObject(s,UpdateOption.class,SupportNonPublicField); //private field;
+        return Json.parse(s,UpdateOption.class); //private 字段由 Json 的 FIELD=ANY 配置支持;
     }
 
     /*public static void main(String[] args) {

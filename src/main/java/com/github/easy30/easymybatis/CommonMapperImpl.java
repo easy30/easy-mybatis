@@ -1,6 +1,5 @@
 package com.github.easy30.easymybatis;
 
-import com.alibaba.fastjson.JSONObject;
 import com.github.easy30.easymybatis.utils.Utils;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.ibatis.annotations.*;
@@ -153,20 +152,20 @@ public interface CommonMapperImpl extends CommonMapper {
         }
     }
     @Override
-    default JSONObject getOneByKey(String columns, String table, String key, Object value) {
+    default Map<String, Object> getOneByKey(String columns, String table, String key, Object value) {
         String sql = CommonProvider.getSelectSql(columns, table, key + "=#{" + key + "}", null);
         return getOneBySql(sql, Collections.singletonMap(key, value));
     }
     @Override
-    default JSONObject getOneByParams(String columns, String table, Map params, String orderBy) {
+    default Map<String, Object> getOneByParams(String columns, String table, Map params, String orderBy) {
         String sql = CommonProvider.getSelectSql(columns, table, CommonProvider.getConditions(params), orderBy);
         if (StringUtils.isNotBlank(orderBy)) sql += " order by " + orderBy;
         return getOneBySql(sql, params);
     }
     @Override
-    default JSONObject getOneBySql(String sql, Map params) {
+    default Map<String, Object> getOneBySql(String sql, Map params) {
         List<Map<String, Object>> list = listBySql(sql, params);
-        return CollectionUtils.isEmpty(list) || list.get(0)==null ? null : new JSONObject(list.get(0));
+        return CollectionUtils.isEmpty(list) || list.get(0)==null ? null : list.get(0);
     }
     @Override
     default Object getValueBySql(String sql, Map params) {

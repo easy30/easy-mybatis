@@ -82,7 +82,12 @@ public class EntityAnnotation {
     }
 
     public static EntityAnnotation getInstanceByMapper(Class mapperClass) {
-        return getInstance(ObjectSupport.getGenericInterfaces(mapperClass, 0, 0));
+        Class entityClass = null;
+        if(ConfigurationContext.getEasyConfiguration()!=null){
+            entityClass = ConfigurationContext.getEasyConfiguration().getMapperEntityBinding(mapperClass);
+        }
+        if(entityClass == null) entityClass = ObjectSupport.getGenericInterfaces(mapperClass, 0, 0);
+        return getInstance(entityClass);
     }
 
     public static EntityAnnotation getInstanceByTable(String table) {

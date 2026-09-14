@@ -1,6 +1,5 @@
 package com.github.easy30.easymybatis;
 
-import com.alibaba.fastjson.JSONObject;
 import org.apache.ibatis.annotations.Param;
 
 import java.util.List;
@@ -44,14 +43,14 @@ public interface CommonMapper {
     Map<String, Object> save(String table, Map<String, Object> row, String keyColumns);
 
     int saveByQuery(String table, Map<String, Object> row, String keyColumns);
-    JSONObject getOne(String columns, String table, String key, Object value);
+    Map<String, Object> getOne(String columns, String table, String key, Object value);
 
     @Deprecated
-    JSONObject getOneByKey(String columns, String table, String key, Object value);
+    Map<String, Object> getOneByKey(String columns, String table, String key, Object value);
 
-    JSONObject getOneByParams(String columns, String table, Map params, String orderBy);
+    Map<String, Object> getOneByParams(String columns, String table, Map params, String orderBy);
 
-    JSONObject getOneBySql(String sql, Map<String, Object> params);
+    Map<String, Object> getOneBySql(String sql, Map<String, Object> params);
 
     Object getValueBySql(String sql, Map params);
 
