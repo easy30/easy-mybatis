@@ -25,6 +25,7 @@ public class DialectFactory {
 
         registerDialect("postgresql", PostgresqlDialect.class);
         registerDialect("oracle", OracleDialect.class);
+        registerDialect("dm", DmDialect.class);
         registerDialect("db2", Db2Dialect.class);
         registerDialect("sqlserver", SqlserverDialect.class);
         registerDialect("derby", DerbyDialect.class);

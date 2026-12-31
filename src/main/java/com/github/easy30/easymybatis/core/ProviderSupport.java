@@ -492,9 +492,15 @@ public class ProviderSupport {
                         String condition = "";
 
 
-                        QueryExp queryExp = ObjectSupport.getAnnotation(QueryExp.class, params.getClass(), prop);
-                        //-- use queryItem
-                        if (queryExp != null) {
+                        List<QueryExp> queryExps = ObjectSupport.getAnnotationsByType(QueryExp.class, params.getClass(), prop);
+                        //-- use queryItem（支持按 databaseId 选择，多个表达式时取匹配项，否则取通用默认）
+                        if (!queryExps.isEmpty()) {
+                            String databaseId = entityAnnotation.getDialect().getDatabaseId();
+                            QueryExp queryExp = selectQueryExp(queryExps, databaseId, prop);
+                            if (queryExp == null) {
+                                throw new MapperException("@QueryExp[" + prop + "] 缺少 databaseId=" + databaseId
+                                        + " 的表达式，且没有通用默认表达式");
+                            }
                             if (queryExp.ignore()) {
                                 continue;
                             }
@@ -595,9 +601,10 @@ public class ProviderSupport {
     private static String doColumnDefault(EntityAnnotation entityAnnotation, String tableName, String prop, String fullProp, Object value) {
         String column = entityAnnotation.getColumnName(prop);
         if (StringUtils.isBlank(column)) throw new MapperException("can not find the column name for property '" + prop + "'. You can use @QueryColumn set a column name.");
+        // 只对列名加引号；表别名前缀（如 t."name"）由方言原样保留，避免再次整体加引号导致 DM 出现 t.""name"" 非法列名
         column = entityAnnotation.getDialect().getQuotedColumn(column);
         if (StringUtils.isNotBlank(tableName)) column = tableName + "." + column;
-        return QueryColumnSupport.doQueryColumn(entityAnnotation, entityAnnotation.getDialect().getQuotedColumn(column), null, fullProp, value);
+        return QueryColumnSupport.doQueryColumn(entityAnnotation, column, null, fullProp, value);
 
     }
 
@@ -654,6 +661,29 @@ public class ProviderSupport {
         queryDefine.setWhere(where);
         return queryDefine.toSQL();
 
+    }
+
+    /**
+     * 从同字段的多个 @QueryExp 中选出当前 databaseId 的表达式；没有匹配则回退到 databaseId 为空的通用表达式。
+     */
+    private static QueryExp selectQueryExp(List<QueryExp> queryExps, String databaseId, String prop) {
+        QueryExp fallback = null;
+        QueryExp matched = null;
+        for (QueryExp exp : queryExps) {
+            String db = exp.databaseId();
+            if (StringUtils.isBlank(db)) {
+                if (fallback != null) {
+                    throw new MapperException("@QueryExp[" + prop + "] 存在多个通用默认表达式");
+                }
+                fallback = exp;
+            } else if (db.equals(databaseId)) {
+                if (matched != null) {
+                    throw new MapperException("@QueryExp[" + prop + "] 存在多个 databaseId=" + databaseId + " 的表达式");
+                }
+                matched = exp;
+            }
+        }
+        return matched != null ? matched : fallback;
     }
 
 }

@@ -18,6 +18,14 @@ public interface Dialect {
     String getQuotedColumn(String column);
 
     /**
+     * 当前方言对应的 databaseId，取值与 MyBatis databaseId 保持一致（mysql/dm/oracle/sqlserver...），
+     * 用于 @QueryExp 等注解 SQL 按数据库选择对应表达式。
+     */
+    default String getDatabaseId() {
+        return getClass().getSimpleName().replace("Dialect", "").toLowerCase();
+    }
+
+    /**
      * 生成批量 upsert（插入或冲突更新）语句。各数据库语法差异在此下沉。
      *
      * @param table         表名（已加引号）

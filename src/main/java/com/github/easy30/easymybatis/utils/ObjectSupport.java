@@ -9,8 +9,11 @@ import java.beans.Introspector;
 import java.beans.PropertyDescriptor;
 import java.lang.annotation.Annotation;
 import java.lang.reflect.*;
+import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 
@@ -226,6 +229,41 @@ public class ObjectSupport {
 			}
 		}
 		return t;
+	}
+
+	/**
+	 * 获取字段或 getter 上的全部可重复注解，用于 @QueryExp 按 databaseId 选择表达式。
+	 */
+	public static <T extends Annotation> List<T> getAnnotationsByType(Class<T> annotationClass, Class clazz, String prop) {
+		List<T> result = new ArrayList<T>();
+		Field field = ObjectSupport.getField(clazz, prop);
+		if (field != null) {
+			T[] arr = field.getAnnotationsByType(annotationClass);
+			if (arr != null && arr.length > 0) {
+				result.addAll(Arrays.asList(arr));
+			}
+		}
+		if (result.isEmpty()) {
+			Method method = null;
+			try {
+				BeanInfo beanInfo = Introspector.getBeanInfo(clazz);
+				for (PropertyDescriptor pd : beanInfo.getPropertyDescriptors()) {
+					if (pd.getName().equals(prop)) {
+						method = pd.getReadMethod();
+						break;
+					}
+				}
+			} catch (IntrospectionException e) {
+				throw new RuntimeException(e);
+			}
+			if (method != null) {
+				T[] arr = method.getAnnotationsByType(annotationClass);
+				if (arr != null && arr.length > 0) {
+					result.addAll(Arrays.asList(arr));
+				}
+			}
+		}
+		return result;
 	}
 	public static  <T extends Annotation> T getAnnotation(Class<T> annotationClass,Class clazz, PropertyDescriptor pd){
 		Field field = ObjectSupport.getField(clazz, pd.getName());
